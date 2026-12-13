@@ -1,4 +1,4 @@
-# Can ML beat the market? A Polymarket learning project
+# Can ML beat the market? A Polymarket project
 
 Question: **standing N days before a Polymarket market closes, can a model predict
 whether it resolves "Yes" better than the market price itself?**

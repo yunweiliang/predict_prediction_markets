@@ -1,4 +1,41 @@
+# Virtual environments
 .venv/
+.ven/
+venv/
+env/
+
+# Data and models
 data/
+*.csv
+*.parquet
+*.pkl
+*.joblib
+
+# Python
 __pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tests and caches
 .pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json

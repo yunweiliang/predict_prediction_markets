@@ -1,13 +1,8 @@
-"""Turn raw API JSON into tidy pandas tables.  >>> YOU WRITE THIS FILE <<<
+"""Turn raw API JSON into tidy pandas tables.
 
-Book link: Hands-On ML ch. 2, "Get the Data" and "Prepare the Data".
-
-Each function has a docstring that says exactly what it must do, plus hints.
-Run the tests to check your work:
+Run the tests with:
 
     pytest tests/test_dataset.py -v
-
-Red means "not done yet", green means it works. Do them in order.
 """
 
 from __future__ import annotations
@@ -18,21 +13,15 @@ import pandas as pd
 
 
 def parse_label(outcome_prices: str) -> int | None:
-    """Turn a resolved market's outcomePrices into a 0/1 label for "Yes".
-
-    The API gives outcomePrices as a *string that contains JSON*, e.g.
-        '["1", "0"]'     -> Yes won  -> return 1
-        '["0", "1"]'     -> No won   -> return 0
-        '["0.5", "0.5"]' -> resolved 50-50 (cancelled / ambiguous) -> return None
-    Anything else (still trading, weird values) -> return None.
-
-    Hints:
-      * json.loads('["1", "0"]') gives the Python list ["1", "0"].
-      * The items are strings; convert with float().
-    """
-    # TODO: your code here
-    raise NotImplementedError
-
+    try:
+        yes, no = map(float, json.loads(outcome_prices))
+    except (ValueError, TypeError):
+        return None 
+    if yes == 1 and no == 0:
+        return 1
+    if yes == 0 and no == 1:
+        return 0
+    return None 
 
 def is_clean_binary(market: dict, min_volume: float = 10_000) -> bool:
     """Return True if this market is a good training example.
@@ -43,17 +32,20 @@ def is_clean_binary(market: dict, min_volume: float = 10_000) -> bool:
       3. market.get("volumeNum", 0) >= min_volume          (people actually traded it)
       4. market.get("clobTokenIds") is truthy               (we need it to fetch prices)
 
-    Why: sports markets use team names as outcomes, which complicates "Yes";
-    50-50 resolutions have no clear answer; tiny markets have noisy prices.
+    Excludes multi-outcome markets (e.g. sports markets use team names as
+    outcomes), 50-50 resolutions (no clear answer) and tiny markets (noisy prices).
     """
-    # TODO: your code here
-    raise NotImplementedError
-
+    return (
+        market.get("outcomes") == '["Yes", "No"]'
+        and parse_label(market.get("outcomePrices")) is not None 
+        and market.get("volumeNum", 0) >= min_volume
+        and bool(market.get("clobTokenIds"))
+    )
 
 def markets_to_frame(markets: list[dict]) -> pd.DataFrame:
     """Convert a list of clean market dicts into a DataFrame, one row per market.
 
-    Required columns (exact names, the tests check them):
+    Columns:
         id          str
         question    str
         yes_token   str   first item of json.loads(market["clobTokenIds"])
@@ -61,19 +53,24 @@ def markets_to_frame(markets: list[dict]) -> pd.DataFrame:
         volume      float market["volumeNum"]
         neg_risk    bool  market.get("negRisk", False)  (True = one of many options, e.g. "Who will win the election?")
         created_at  UTC datetime from market["createdAt"]
-        closed_at   UTC datetime from market["closedTime"]
-
-    Hints:
-      * Build a list of plain dicts, then pd.DataFrame(rows).
-      * pd.to_datetime(series, utc=True, format="mixed") parses both
-        "2025-06-02 22:44:19+00" and "2025-04-25T20:54:45.094006Z".
-
-    Gotcha worth knowing: closedTime can be MONTHS before endDate (a "by June 1"
-    market can resolve Yes in March). Always use closed_at as "when the answer
-    became known", never endDate.
+        closed_at   UTC datetime from market["closedTime"] (Note: closed time is when answer is known, not end date of market)
     """
-    # TODO: your code here
-    raise NotImplementedError
+    rows = []
+    for m in markets:
+        rows.append({
+            "id": m["id"],
+            "question": m["question"],
+            "yes_token": json.loads(m["clobTokenIds"])[0],
+            "label": parse_label(m["outcomePrices"]),
+            "volume": float(m["volumeNum"]),
+            "neg_risk": bool(m.get("negRisk", False)),
+            "created_at": m["createdAt"],
+            "closed_at": m["closedTime"],
+        })
+    df = pd.DataFrame(rows)
+    df["created_at"] = pd.to_datetime(df["created_at"], utc=True, format="mixed")
+    df["closed_at"] = pd.to_datetime(df["closed_at"], utc=True, format="mixed")
+    return df 
 
 
 def history_to_frame(points: list[dict]) -> pd.DataFrame:
@@ -81,8 +78,9 @@ def history_to_frame(points: list[dict]) -> pd.DataFrame:
 
     Columns: ts (UTC datetime), price (float). Sorted by ts, oldest first.
     Return an empty DataFrame with those two columns if points is empty.
-
-    Hint: pd.to_datetime(df["timestamp"], unit="s", utc=True)
     """
-    # TODO: your code here
-    raise NotImplementedError
+    if not points:
+        return pd.DataFrame({"ts": [], "price": []})
+    df = pd.DataFrame(points)
+    df["ts"] = pd.to_datetime(df["timestamp"], unit="s", utc=True) 
+    return df[["ts", "price"]].sort_values("ts").reset_index(drop=True)
