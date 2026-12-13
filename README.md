@@ -48,6 +48,8 @@ pytest
 | `steps/02_explore.py` | Base rate, price plots, calibration chart |
 | `steps/03_train.py` | Baselines, logistic regression, metrics |
 | `steps/04_trees.py` | Random forest, gradient boosting, time-aware tuning |
+| `pm/live.py`, `pm/paper.py` | Live market features and paper-trade bookkeeping |
+| `dashboard/app.py` | Streamlit paper-trading dashboard |
 | `tests/` | Unit tests for `pm/` |
 
 ## Usage
@@ -67,22 +69,36 @@ how many markets are fetched.
 The `steps/*.py` files use `# %%` cells, so in VS Code each one can also be run
 interactively like a notebook.
 
-## Method notes
+## Paper-trading dashboard (fake money)
 
-- **No future leakage.** Every feature uses only price points at or before the
-  cutoff (`closed_at` minus the horizon). `tests/test_features.py` checks this.
-- **Time-based split.** Train on earlier markets and test on later ones. A random
-  split would let related markets (same news, same election) appear on both sides.
-- **Metrics.** Accuracy, ROC AUC, log loss and Brier score. Log loss and Brier
-  grade the probabilities, which matters because a market price is a probability.
-- **`volume` caveat.** The API volume covers the market's whole life, including
-  trading after the cutoff, so `log_volume` is mildly leaky. Compare models with
-  and without it.
+```bash
+streamlit run dashboard/app.py
+```
 
-## Roadmap
+It shows open Polymarket markets with the market price next to the model's
+probability. "Save today's predictions" appends a timestamped row per market to
+`data/paper_trades.csv` before the outcome is known. That file is append-only.
 
-- More markets for a larger, more reliable test set
-- Compare other horizons (1 and 30 days) and drop `log_volume`
-- Random forest and gradient boosting with time-aware cross-validation
-- Calibration curves for the model versus the market price
-- A Streamlit dashboard of live markets: model probability versus market price
+Fake betting rule (threshold and stake are adjustable in the sidebar):
+
+- model at least 5 points above the market price: fake-bet $10 on Yes
+- model at least 5 points below: fake-bet $10 on No
+- otherwise: no bet
+
+As markets close, the scorecard compares the model's Brier score with the
+market's (lower is better) and tracks fake profit over time. Profits ignore fees
+and the bid/ask spread, so real trading would do a little worse.
+
+Until a model is saved, the dashboard uses the market price as a placeholder
+model, which never disagrees with the market and so never bets. To use a model,
+save a fitted pipeline at the end of `steps/03_train.py`:
+
+```python
+import joblib
+Path("models").mkdir(exist_ok=True)
+joblib.dump(model, "models/model.joblib")
+```
+
+Set "Model horizon" in the sidebar to the `HORIZON_DAYS` used for training. Prices
+are fetched at most every 10 minutes.
+
