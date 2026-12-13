@@ -45,7 +45,7 @@ while len(all_markets) < MAX_MARKETS:
     if not page: 
         break
     all_markets.extend(page)
-    offseet += len(page) 
+    offset += len(page) 
     print(offset, "markets so far")
 all_markets = all_markets[:MAX_MARKETS]
 print(f"downloaded {len(all_markets)} markets")
