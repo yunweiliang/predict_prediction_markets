@@ -1,0 +1,10 @@
+requests
+pandas
+pyarrow
+numpy
+scikit-learn
+matplotlib
+pytest
+# later steps
+xgboost
+streamlit
