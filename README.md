@@ -1,46 +1,66 @@
-# Can ML beat the market? A Polymarket project
+# Predicting Polymarket outcomes
 
-Question: **standing N days before a Polymarket market closes, can a model predict
-whether it resolves "Yes" better than the market price itself?**
+Can a model, standing N days before a Polymarket market closes, predict whether
+it resolves "Yes" better than the market price itself?
 
-The full explainer (what the API data looks like, rate limits, terms, why this
-question, and the chapter-by-chapter plan) is in the project doc. This folder is
-the code.
+The project downloads resolved markets and their price histories from
+Polymarket's public APIs, builds leakage-free features as of a cutoff before
+close, and compares models against two baselines: the base rate and the market
+price.
 
-## Setup (once)
+## Setup
 
 ```bash
-cd polymarket-ml
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pytest            # 17 red tests = 17 things for you to build
+pytest
 ```
 
-## Who writes what
+## Layout
 
-| File | Who | What |
-|---|---|---|
-| `pm/api.py` | done for you | polite API client with retries and backoff |
-| `pm/dataset.py` | **you** | raw JSON -> tidy DataFrames (tests: `tests/test_dataset.py`) |
-| `pm/features.py` | **you** | features without leakage, time split (tests: `tests/test_features.py`) |
-| `steps/01_collect.py` | **you** (guided) | page through markets, cache price histories |
-| `steps/02_explore.py` | **you** | base rate, plots, calibration chart |
-| `steps/03_train.py` | **you** (guided) | baselines, logistic regression, metrics |
-| `steps/04_trees.py` | **you** | random forest, boosting, time-aware tuning |
-| `tests/` | done for you | instant feedback: green = correct |
+| Path | Purpose |
+|---|---|
+| `pm/api.py` | API client for the Gamma and Data APIs, with rate limiting and retries |
+| `pm/dataset.py` | Raw JSON to tidy DataFrames (labels, market filtering, price histories) |
+| `pm/features.py` | Features computed as of a cutoff, feature table, time-based split |
+| `steps/01_collect.py` | Page through resolved markets and cache their price histories |
+| `steps/02_explore.py` | Base rate, price plots, calibration chart |
+| `steps/03_train.py` | Baselines, logistic regression, metrics |
+| `steps/04_trees.py` | Random forest, gradient boosting, time-aware tuning |
+| `tests/` | Unit tests for `pm/` |
 
-## Order
+## Usage
 
-1. Read `pm/api.py` (5 min).
-2. Make `tests/test_dataset.py` pass: `pytest tests/test_dataset.py -v`
-3. Fill in `steps/01_collect.py`, run it. Start with `MAX_MARKETS = 1_000`.
-4. Make `tests/test_features.py` pass.
-5. `steps/02_explore.py`: answer the questions in comments.
-6. `steps/03_train.py`, then `steps/04_trees.py`.
-7. Stretch: a Streamlit dashboard of live markets, model probability vs market price.
+Run the steps in order from the project folder:
 
-The `steps/*.py` files use `# %%` cells: in VS Code, click "Run Cell" above each
-one to run it like a notebook.
+```bash
+python steps/01_collect.py   # writes data/markets.parquet and data/history/*.json
+python steps/02_explore.py
+python steps/03_train.py
+```
 
-Stuck for more than 30 minutes on one TODO? Ask for a hint, not the answer.
+Collection is cached: if it stops partway, running it again skips markets that
+are already downloaded. Set `MAX_MARKETS` in `steps/01_collect.py` to control
+how many markets are fetched.
+
+The `steps/*.py` files use `# %%` cells, so in VS Code each one can also be run
+interactively like a notebook.
+
+## Method notes
+
+- **No future leakage.** Every feature uses only price points at or before the
+  cutoff (`closed_at` minus the horizon). `tests/test_features.py` checks this.
+- **Time-based split.** Train on earlier markets and test on later ones. A random
+  split would let related markets (same news, same election) appear on both sides.
+- **Metrics.** Accuracy, ROC AUC, log loss and Brier score. Log loss and Brier
+  grade the probabilities, which matters because a market price is a probability.
+- **`volume` caveat.** The API volume covers the market's whole life, including
+  trading after the cutoff, so `log_volume` is mildly leaky. Compare models with
+  and without it.
+
+## Roadmap
+
+- Random forest and gradient boosting with time-aware cross-validation
+- Calibration curves for the model versus the market price
+- A Streamlit dashboard of live markets: model probability versus market price

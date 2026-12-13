@@ -1,6 +1,5 @@
 # %% [markdown]
 # # Step 1: Collect resolved Polymarket markets and their price histories
-# Book: Hands-On ML ch. 2, "Get the Data".
 #
 # Run from the project folder:  `python steps/01_collect.py`
 # (or open it in VS Code and run cell by cell with "Run Cell").
@@ -9,9 +8,8 @@
 #   data/markets.parquet           one row per clean resolved market
 #   data/history/<market_id>.json  raw price history, one file per market (a cache)
 #
-# The cache matters: if the script stops halfway, re-running it skips markets
-# already downloaded. Never re-download what you already have; it is kinder to
-# the API and faster for you.
+# Downloads are cached: if the script stops halfway, re-running it skips markets
+# that are already saved, which saves time and API calls.
 
 # %%
 import json 

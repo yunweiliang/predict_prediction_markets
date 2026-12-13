@@ -5,6 +5,6 @@ numpy
 scikit-learn
 matplotlib
 pytest
-# later steps
+# optional
 xgboost
 streamlit

@@ -60,7 +60,7 @@ report("base rate", y_test, np.full(len(y_test), y_train.mean()))
 report("market price", y_test, X_test["price_now"])
 
 
-# %% Logistic Regression on error 
+# %% Logistic regression
 model = make_pipeline(
     SimpleImputer(strategy="median"),
     StandardScaler(),

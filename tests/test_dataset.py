@@ -1,7 +1,7 @@
 """Checks for pm/dataset.py. Run: pytest tests/test_dataset.py -v
 
 The sample markets below are trimmed copies of real Gamma API responses
-(fetched Dec 2026), so they show you the true shape of the data.
+(fetched Dec 2026), so they reflect the true shape of the data.
 """
 
 import pandas as pd

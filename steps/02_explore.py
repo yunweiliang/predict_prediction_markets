@@ -1,8 +1,7 @@
 # %% [markdown]
 # # Step 2: Look at the data before modelling it
-# Book: Hands-On ML ch. 2, "Explore and Visualize the Data to Gain Insights".
 #
-# The goal of this step is questions, not code. Write your answers as comments.
+# Base rate, price histories and a calibration plot. Findings go in comments.
 
 # %% 
 import json 
