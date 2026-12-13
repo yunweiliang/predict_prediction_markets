@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np 
 import pandas as pd 
 from sklearn.compose import ColumnTransformer 
-from sklearn.impute import SimpletImputer 
+from sklearn.impute import SimpleImputer 
 from sklearn.linear_model import LogisticRegression 
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score 
 from sklearn.pipeline import make_pipeline 
@@ -26,7 +26,7 @@ TEST_SPLIT_FRAC = 0.2
 markets = pd.read_parquet(DATA / "markets.parquet")
 
 histories = {}
-for path in (DATA / "history").gllob("*.json"):
+for path in (DATA / "history").glob("*.json"):
     histories[path.stem] = history_to_frame(json.loads(path.read_text()))
 
 print(len(markets), "markets,", len(histories), "histories")
@@ -48,7 +48,7 @@ X_test, y_test = test[FEATURES], test["label"]
 # %% Metrics helper 
 def report(name, y_true, prob_yes):
     print(
-        f"{name:>22}: acc={accuracy_score(y_true, prob_yes >= 0.5): .3f}    "
+        f"{name:>22}: acc={accuracy_score(y_true, prob_yes >= 0.5):.3f}  "
         f"auc={roc_auc_score(y_true, prob_yes):.3f} "
         f"logloss={log_loss(y_true, np.clip(prob_yes, 1e-6, 1 - 1e-6)):.4f} "
         f"brier={brier_score_loss(y_true, prob_yes):.4f}"
@@ -60,16 +60,15 @@ report("base rate", y_test, np.full(len(y_test), y_train.mean()))
 report("market price", y_test, X_test["price_now"])
 
 
-# %% [markdown]
-# ## 3c. Logistic regression in a pipeline
-# Imputer -> scaler -> logistic regression. Fit on train, report on test next
-# to the baselines.
-#
-# Questions to answer in a comment:
-#   * Does it beat "market price"? On which metric?
-#   * Look at the coefficients next to FEATURES. Which features matter most?
-#   * Remove "log_volume" (possible leakage, see pm/features.py). What changes?
-#   * Try HORIZON_DAYS = 1 and 30. Is the market easier or harder to beat far from the close?
+# %% Logistic Regression on error 
+model = make_pipeline(
+    SimpleImputer(strategy="median"),
+    StandardScaler(),
+    LogisticRegression(max_iter=1000),
+)
+model.fit(X_train, y_train)
+prob_lr = model.predict_proba(X_test)[:, 1]
 
-# %%
-# TODO
+report("base rate", y_test, np.full(len(y_test), y_train.mean()))
+report("market price", y_test, X_test["price_now"])
+report("logistic regression", y_test, prob_lr)
