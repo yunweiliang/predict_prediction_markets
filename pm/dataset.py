@@ -80,7 +80,9 @@ def history_to_frame(points: list[dict]) -> pd.DataFrame:
     Return an empty DataFrame with those two columns if points is empty.
     """
     if not points:
-        return pd.DataFrame({"ts": [], "price": []})
+        return pd.DataFrame(
+            {"ts": pd.to_datetime([], utc=True), "price": pd.Series([], dtype="float64")}
+        )
     df = pd.DataFrame(points)
     df["ts"] = pd.to_datetime(df["timestamp"], unit="s", utc=True) 
     return df[["ts", "price"]].sort_values("ts").reset_index(drop=True)

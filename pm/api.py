@@ -15,7 +15,7 @@ import requests
 
 GAMMA = "https://gamma-api.polymarket.com"
 DATA = "https://data-api.polymarket.com"
-PAUSE_SECONDS = 2
+PAUSE_SECONDS = 0.2
 TIMEOUT_SECONDS = 30
 
 _session = requests.Session() 

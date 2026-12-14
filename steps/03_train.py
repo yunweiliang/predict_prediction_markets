@@ -68,7 +68,4 @@ model = make_pipeline(
 )
 model.fit(X_train, y_train)
 prob_lr = model.predict_proba(X_test)[:, 1]
-
-report("base rate", y_test, np.full(len(y_test), y_train.mean()))
-report("market price", y_test, X_test["price_now"])
 report("logistic regression", y_test, prob_lr)
