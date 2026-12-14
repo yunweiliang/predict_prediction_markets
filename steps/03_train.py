@@ -39,7 +39,7 @@ print(len(train), "train rows", len(test), "test rows")
 
 FEATURES = [
     "price_now", "change_1d", "change_7d", "volatility_7d",
-    "age_days", "log_volume", "neg_risk", "q_len", "q_has_number",
+    "age_days", "neg_risk", "q_len", "q_has_number",
 ]
 X_train, y_train = train[FEATURES], train["label"]
 X_test, y_test = test[FEATURES], test["label"]
@@ -69,3 +69,8 @@ model = make_pipeline(
 model.fit(X_train, y_train)
 prob_lr = model.predict_proba(X_test)[:, 1]
 report("logistic regression", y_test, prob_lr)
+
+
+import joblib 
+Path("models").mkdir(exist_ok=True)
+joblib.dump(model, "models/model.joblib")
