@@ -1,7 +1,4 @@
-"""Tests for pm/paper.py and the parts of pm/live.py that don't need the internet.
-
-These are already green: paper.py and live.py are written for you.
-"""
+"""Tests for pm/paper.py and the parts of pm/live.py that don't need the internet."""
 
 import pandas as pd
 import pytest
