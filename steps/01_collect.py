@@ -25,7 +25,7 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 HISTORY_DIR = DATA / "history"
 HISTORY_DIR.mkdir(parents=True, exist_ok=True) 
 
-MAX_MARKETS = 1_000 
+MAX_MARKETS = 2_000 
 FILTERS = dict(
     closed=True,
     volume_num_min=10_000,

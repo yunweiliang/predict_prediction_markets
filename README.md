@@ -10,14 +10,12 @@ price.
 
 ## Status
 
-Done:
-- API client, dataset parsing and leakage-free features, covered by 17 tests
+- API client, dataset parsing and leakage-free features
 - Collection of 628 resolved Yes/No markets with price histories (step 1)
 - Exploration: base rate, price plots, calibration chart (step 2)
 - Baselines and logistic regression, 7 days before close (step 3)
 
-First results, on the 78 newest of 390 usable markets (older markets and those
-with too little price history are dropped):
+## Results
 
 | Model | Accuracy | AUC | Log loss | Brier |
 |---|---|---|---|---|
@@ -89,9 +87,6 @@ As markets close, the scorecard compares the model's Brier score with the
 market's (lower is better) and tracks fake profit over time. Profits ignore fees
 and the bid/ask spread, so real trading would do a little worse.
 
-Until a model is saved, the dashboard uses the market price as a placeholder
-model, which never disagrees with the market and so never bets. To use a model,
-save a fitted pipeline at the end of `steps/03_train.py`:
 
 ```python
 import joblib
