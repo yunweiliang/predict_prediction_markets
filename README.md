@@ -8,6 +8,26 @@ Polymarket's public APIs, builds leakage-free features as of a cutoff before
 close, and compares models against two baselines: the base rate and the market
 price.
 
+## Status
+
+Done:
+- API client, dataset parsing and leakage-free features, covered by 17 tests
+- Collection of 628 resolved Yes/No markets with price histories (step 1)
+- Exploration: base rate, price plots, calibration chart (step 2)
+- Baselines and logistic regression, 7 days before close (step 3)
+
+First results, on the 78 newest of 390 usable markets (older markets and those
+with too little price history are dropped):
+
+| Model | Accuracy | AUC | Log loss | Brier |
+|---|---|---|---|---|
+| Base rate | 0.615 | 0.500 | 0.740 | 0.266 |
+| Market price | 0.885 | 0.956 | 0.264 | 0.084 |
+| Logistic regression | 0.885 | 0.969 | 0.251 | 0.076 |
+
+The market price is a strong baseline. The model improves on it slightly, but
+the test set is small, so the gap may be noise.
+
 ## Setup
 
 ```bash
@@ -61,6 +81,8 @@ interactively like a notebook.
 
 ## Roadmap
 
+- More markets for a larger, more reliable test set
+- Compare other horizons (1 and 30 days) and drop `log_volume`
 - Random forest and gradient boosting with time-aware cross-validation
 - Calibration curves for the model versus the market price
 - A Streamlit dashboard of live markets: model probability versus market price
