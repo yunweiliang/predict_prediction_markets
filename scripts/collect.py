@@ -1,7 +1,7 @@
 # %% [markdown]
 # # Step 1: Collect resolved Polymarket markets and their price histories
 #
-# Run from the project folder:  `python steps/01_collect.py`
+# Run from the project folder:  `python scripts/collect.py`
 # (or open it in VS Code and run cell by cell with "Run Cell").
 #
 # Output:
@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pm import api 
-from pm.dataset import is_clean_binary, markets_to_frame
+from pmlab.data import api 
+from pmlab.data.dataset import is_clean_binary, markets_to_frame
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 HISTORY_DIR = DATA / "history"

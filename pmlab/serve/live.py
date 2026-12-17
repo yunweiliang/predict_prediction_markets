@@ -1,10 +1,10 @@
 """Live markets and model predictions for the paper-trading dashboard.
 
 It glues together three things:
-  1. pm/api.py       fetch markets that are still open
-  2. pm/features.py  the feature code, reused so live features are built
+  1. pmlab/data/api.py       fetch markets that are still open
+  2. pmlab/features.py  the feature code, reused so live features are built
                      exactly the same way as training features
-  3. models/model.joblib  the trained model, if one has been saved
+  3. artifacts/models/model.joblib  the trained model, if one has been saved
 
 Until a model exists, the "model" is just the market price itself (the
 placeholder). That's a fine starting point: it can never disagree with the
@@ -19,10 +19,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from pm import api
+from pmlab.data import api
 
-ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "models" / "model.joblib"
+ROOT = Path(__file__).resolve().parents[2]
+MODEL_PATH = ROOT / "artifacts" / "models" / "model.joblib"
 PLACEHOLDER_NAME = "market price (placeholder)"
 
 
@@ -79,10 +79,10 @@ def fetch_open_markets(max_markets: int = 50, min_volume: float = 10_000, closin
 def load_model(path: Path = MODEL_PATH):
     """Return the saved model, or None if there isn't one yet.
 
-    To make one, at the end of steps/03_train.py (or 04) add:
+    To make one, at the end of scripts/train_logreg.py (or 04) add:
         import joblib
-        Path("models").mkdir(exist_ok=True)
-        joblib.dump(model, "models/model.joblib")
+        Path("artifacts/models").mkdir(exist_ok=True)
+        joblib.dump(model, "artifacts/models/model.joblib")
     where `model` is a fitted pipeline that was trained on a DataFrame
     (so it remembers the feature column names).
     """
@@ -121,7 +121,7 @@ def live_feature_row(market: dict, hist: pd.DataFrame, horizon_days: float) -> d
     throw it away afterwards. Nothing here can leak the future: the future
     hasn't happened yet!
     """
-    from pm.features import build_feature_table
+    from pmlab.features import build_feature_table
 
     now = pd.Timestamp.now(tz="UTC")
     one_market = pd.DataFrame([{
@@ -167,9 +167,9 @@ def predict(model, markets: pd.DataFrame, histories: dict[str, pd.DataFrame], ho
 def fetch_outcome(market_id: str) -> int | None:
     """1 if the market resolved Yes, 0 if No, None if still open (or 50-50/cancelled).
 
-    Uses parse_label from pm/dataset.py.
+    Uses parse_label from pmlab/data/dataset.py.
     """
-    from pm.dataset import parse_label
+    from pmlab.data.dataset import parse_label
 
     market = api.get_json(f"{api.GAMMA}/markets/{market_id}")
     if not market.get("closed"):

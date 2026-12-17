@@ -15,8 +15,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pm.dataset import history_to_frame 
-from pm.features import build_feature_table, time_based_split 
+from pmlab.data.dataset import history_to_frame 
+from pmlab.features import build_feature_table, time_based_split 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 HORIZON_DAYS = 7 
@@ -72,5 +72,6 @@ report("logistic regression", y_test, prob_lr)
 
 
 import joblib 
-Path("models").mkdir(exist_ok=True)
-joblib.dump(model, "models/model.joblib")
+MODEL_DIR = DATA.parent / "artifacts" / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+joblib.dump(model, MODEL_DIR / "model.joblib")

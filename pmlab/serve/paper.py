@@ -12,7 +12,7 @@ The idea in one paragraph:
 The log is a CSV file that we only ever ADD rows to (append-only). We never edit
 old rows. That way nobody (including future you) can quietly change a
 prediction after seeing the result, which is exactly the "no peeking into the
-future" rule from pm/features.py, applied to real life.
+future" rule from pmlab/features.py, applied to real life.
 """
 
 from __future__ import annotations

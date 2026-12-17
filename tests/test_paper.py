@@ -1,9 +1,9 @@
-"""Tests for pm/paper.py and the parts of pm/live.py that don't need the internet."""
+"""Tests for pmlab/serve/paper.py and the parts of pmlab/serve/live.py that don't need the internet."""
 
 import pandas as pd
 import pytest
 
-from pm import live, paper
+from pmlab.serve import live, paper
 
 
 def test_decide_bet_uses_threshold_both_ways():

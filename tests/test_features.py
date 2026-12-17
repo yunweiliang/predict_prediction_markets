@@ -1,10 +1,10 @@
-"""Checks for pm/features.py. Run: pytest tests/test_features.py -v"""
+"""Checks for pmlab/features.py. Run: pytest tests/test_features.py -v"""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from pm.features import build_feature_table, snapshot_features, time_based_split
+from pmlab.features import build_feature_table, snapshot_features, time_based_split
 
 
 def daily_history(start="2025-01-01", prices=(0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99)):
