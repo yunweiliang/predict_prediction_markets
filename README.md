@@ -14,6 +14,7 @@ price.
 - Collection of 628 resolved Yes/No markets with price histories (step 1)
 - Exploration: base rate, price plots, calibration chart (step 2)
 - Baselines and logistic regression, 7 days before close (step 3)
+- Gradient boosting compared with all models on the same split (step 5)
 
 ## Results
 
@@ -46,6 +47,7 @@ pytest
 | `steps/02_explore.py` | Base rate, price plots, calibration chart |
 | `steps/03_train.py` | Baselines, logistic regression, metrics |
 | `steps/04_trees.py` | Random forest, gradient boosting, time-aware tuning |
+| `steps/05_boosting.py` | Gradient boosting vs. baselines, logistic regression and random forest, with a bootstrap check against the market |
 | `pm/live.py`, `pm/paper.py` | Live market features and paper-trade bookkeeping |
 | `dashboard/app.py` | Streamlit paper-trading dashboard |
 | `tests/` | Unit tests for `pm/` |
@@ -58,6 +60,7 @@ Run the steps in order from the project folder:
 python steps/01_collect.py   # writes data/markets.parquet and data/history/*.json
 python steps/02_explore.py
 python steps/03_train.py
+python steps/05_boosting.py
 ```
 
 Collection is cached: if it stops partway, running it again skips markets that
