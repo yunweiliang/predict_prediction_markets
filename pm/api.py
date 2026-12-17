@@ -37,12 +37,18 @@ def get_json(url: str, params: dict | None = None, max_retries: int = 5):
 
 
 
-def fetch_markets_page(offset: int = 0, limit: int = 100, **filters) -> list[dict]:
-    """Return ONE page of markets from the Gamma API (a list of dicts)."""
-    params = {"limit": limit, "offset": offset}
+def fetch_markets_page(cursor: str | None = None, limit: int = 100, **filters) -> tuple[list[dict], str | None]:
+    """Return ONE page of markets plus the cursor for the next page (None at the end).
+
+    Uses the keyset endpoint: offset paging stops working after about 2,000 rows (HTTP 422).
+    """
+    params = {"limit": limit}
+    if cursor:
+        params["after_cursor"] = cursor
     for key, value in filters.items():
-        params[key] = str(value).lower() if isinstance(value, bool) else value 
-    return get_json(f"{GAMMA}/markets", params)
+        params[key] = str(value).lower() if isinstance(value, bool) else value
+    body = get_json(f"{GAMMA}/markets/keyset", params)
+    return body.get("markets", []), body.get("next_cursor") or None
 
 
 def fetch_price_history(token_id: str, bucket_seconds: int = 86400) -> list[dict]:

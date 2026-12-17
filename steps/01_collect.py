@@ -25,7 +25,7 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 HISTORY_DIR = DATA / "history"
 HISTORY_DIR.mkdir(parents=True, exist_ok=True) 
 
-MAX_MARKETS = 2_000 
+MAX_MARKETS = 10_000 
 FILTERS = dict(
     closed=True,
     volume_num_min=10_000,
@@ -36,15 +36,14 @@ FILTERS = dict(
 
 # %% Page through markets
 
-all_markets: list[dict] = [] 
-offset = 0 
+all_markets: list[dict] = []
+cursor = None
 while len(all_markets) < MAX_MARKETS:
-    page = api.fetch_markets_page(offset=offset, **FILTERS)
-    if not page: 
-        break
+    page, cursor = api.fetch_markets_page(cursor=cursor, **FILTERS)
     all_markets.extend(page)
-    offset += len(page) 
-    print(offset, "markets so far")
+    print(len(all_markets), "markets so far")
+    if not page or not cursor:
+        break
 all_markets = all_markets[:MAX_MARKETS]
 print(f"downloaded {len(all_markets)} markets")
 
