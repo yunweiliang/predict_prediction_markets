@@ -5,7 +5,7 @@ Run it from the repo folder:
     streamlit run dashboard/app.py
 
 It opens in your browser. Nothing here spends real money: "bets" are rows in
-data/paper_trades.csv. The logic lives in pmlab/serve/paper.py and pmlab/serve/live.py; this file
+data/paper_trades.csv. The logic lives in market/serve/paper.py and market/serve/live.py; this file
 is only the page layout.
 """
 
@@ -21,9 +21,9 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pmlab.data import api
-from pmlab.serve import live, paper  # noqa: E402
-from pmlab.data.dataset import history_to_frame  # noqa: E402
+from market.data import api
+from market.serve import live, paper  # noqa: E402
+from market.data.dataset import history_to_frame  # noqa: E402
 
 LOG_PATH = ROOT / "data" / "paper_trades.csv"
 OUTCOMES_PATH = ROOT / "data" / "paper_outcomes.csv"  # cache: resolved markets never change
@@ -91,7 +91,7 @@ try:
     markets["model_prob"] = live.predict(model, markets, histories, horizon_days)
 except NotImplementedError:
     model_status = (
-        "The saved model needs functions in `pmlab/data/dataset.py` or `pmlab/features.py` that are not "
+        "The saved model needs functions in `market/data/dataset.py` or `market/features.py` that are not "
         "implemented yet, so live features can't be built. Showing the placeholder instead."
     )
 except (KeyError, ValueError) as err:
@@ -199,7 +199,7 @@ unknown = tuple(sorted(set(log["market_id"]) - set(known)))
 try:
     new = get_new_outcomes(unknown)
 except NotImplementedError:
-    st.warning("Scoring needs `parse_label` in `pmlab/data/dataset.py`, which is not implemented yet.")
+    st.warning("Scoring needs `parse_label` in `market/data/dataset.py`, which is not implemented yet.")
     new = {}
 except Exception as err:
     st.error(f"Couldn't check outcomes: {err}")

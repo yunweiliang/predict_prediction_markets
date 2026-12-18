@@ -12,9 +12,9 @@ import matplotlib.pyplot as plt
 import pandas as pd 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pmlab.data.dataset import history_to_frame 
+from market.data.dataset import history_to_frame 
 
-from pmlab.features import snapshot_features 
+from market.features import snapshot_features 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 markets = pd.read_parquet(DATA / "markets.parquet")

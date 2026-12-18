@@ -16,8 +16,8 @@ from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 from sklearn.pipeline import make_pipeline 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1])) 
-from pmlab.data.dataset import history_to_frame 
-from pmlab.features import build_feature_table, time_based_split
+from market.data.dataset import history_to_frame 
+from market.features import build_feature_table, time_based_split
 
 DATA = Path(__file__).resolve().parents[1] / "data" 
 HORIZON_DAYS = 7 
@@ -109,7 +109,7 @@ CalibrationDisplay.from_predictions(y_test, prob_rf, n_bins=10, name="random for
 ax.set_title("Calibration")
 plt.show() 
 
-# %% Save the tuned model for the dashboard (pmlab/serve/live.py loads artifacts/models/model.joblib)
+# %% Save the tuned model for the dashboard (market/serve/live.py loads artifacts/models/model.joblib)
 import joblib
 
 MODEL_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "models"

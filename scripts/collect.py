@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pmlab.data import api 
-from pmlab.data.dataset import is_clean_binary, markets_to_frame
+from market.data import api 
+from market.data.dataset import is_clean_binary, markets_to_frame
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 HISTORY_DIR = DATA / "history"

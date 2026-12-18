@@ -15,8 +15,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pmlab.data.dataset import history_to_frame 
-from pmlab.features import build_feature_table, time_based_split 
+from market.data.dataset import history_to_frame 
+from market.features import build_feature_table, time_based_split 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 HORIZON_DAYS = 7 
