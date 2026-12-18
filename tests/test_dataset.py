@@ -1,4 +1,4 @@
-"""Checks for pm/dataset.py. Run: pytest tests/test_dataset.py -v
+"""Checks for market/data/dataset.py. Run: pytest tests/test_dataset.py -v
 
 The sample markets below are trimmed copies of real Gamma API responses
 (fetched Dec 2026), so they reflect the true shape of the data.
@@ -7,7 +7,7 @@ The sample markets below are trimmed copies of real Gamma API responses
 import pandas as pd
 import pytest
 
-from pm.dataset import history_to_frame, is_clean_binary, markets_to_frame, parse_label
+from market.data.dataset import history_to_frame, is_clean_binary, markets_to_frame, parse_label
 
 CARTI = {  # resolved Yes in March, even though endDate was June 1
     "id": "523341",

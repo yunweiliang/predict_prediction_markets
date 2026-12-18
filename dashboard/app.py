@@ -5,7 +5,7 @@ Run it from the repo folder:
     streamlit run dashboard/app.py
 
 It opens in your browser. Nothing here spends real money: "bets" are rows in
-data/paper_trades.csv. The logic lives in pm/paper.py and pm/live.py; this file
+data/paper_trades.csv. The logic lives in market/serve/paper.py and market/serve/live.py; this file
 is only the page layout.
 """
 
@@ -21,8 +21,9 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pm import api, live, paper  # noqa: E402
-from pm.dataset import history_to_frame  # noqa: E402
+from market.data import api
+from market.serve import live, paper  # noqa: E402
+from market.data.dataset import history_to_frame  # noqa: E402
 
 LOG_PATH = ROOT / "data" / "paper_trades.csv"
 OUTCOMES_PATH = ROOT / "data" / "paper_outcomes.csv"  # cache: resolved markets never change
@@ -44,7 +45,7 @@ with st.sidebar:
     stake = st.number_input("Fake stake per bet ($)", min_value=1.0, value=paper.DEFAULT_STAKE, step=1.0)
     horizon_days = st.number_input(
         "Model horizon (days)", min_value=1, value=7,
-        help="Use the same HORIZON_DAYS you trained with in steps/03_train.py.",
+        help="Use the same HORIZON_DAYS you trained with in scripts/train_logreg.py.",
     )
     st.divider()
     closing_within = st.slider("Only markets ending within (days)", 1, 90, 30)
@@ -90,7 +91,7 @@ try:
     markets["model_prob"] = live.predict(model, markets, histories, horizon_days)
 except NotImplementedError:
     model_status = (
-        "The saved model needs functions in `pm/dataset.py` or `pm/features.py` that are not "
+        "The saved model needs functions in `market/data/dataset.py` or `market/features.py` that are not "
         "implemented yet, so live features can't be built. Showing the placeholder instead."
     )
 except (KeyError, ValueError) as err:
@@ -104,10 +105,10 @@ elif model is None:
     st.info(
         "**No trained model yet**, so the placeholder model is the market price itself. "
         "It always agrees with the market, so it never bets. That's expected! "
-        "Save a model to `models/model.joblib` (see the README) and reload this page."
+        "Save a model to `artifacts/models/model.joblib` (see the README) and reload this page."
     )
 else:
-    st.success(f"Using the saved model from `models/model.joblib`: **{model_name}**")
+    st.success(f"Using the saved model from `artifacts/models/model.joblib`: **{model_name}**")
 
 markets["edge"] = markets["model_prob"] - markets["market_price"]
 markets["bet"] = [
@@ -198,7 +199,7 @@ unknown = tuple(sorted(set(log["market_id"]) - set(known)))
 try:
     new = get_new_outcomes(unknown)
 except NotImplementedError:
-    st.warning("Scoring needs `parse_label` in `pm/dataset.py`, which is not implemented yet.")
+    st.warning("Scoring needs `parse_label` in `market/data/dataset.py`, which is not implemented yet.")
     new = {}
 except Exception as err:
     st.error(f"Couldn't check outcomes: {err}")

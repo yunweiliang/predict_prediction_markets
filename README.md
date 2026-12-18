@@ -15,4 +15,4 @@ Models
 Check how well calibrated each one is. A Streamlit dashboard shows live markets next to the model's probability and logs fake bets, so the model can be tested on future markets without risking money. 
 
 
-To run: pip install `requirements.txt`. The trained model is saved to `models/`. 
+To run: pip install `requirements.txt`. The trained model is saved to `artifacts/models/`. 
